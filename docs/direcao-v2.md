@@ -17,12 +17,13 @@ Os arquivos de entrega ficam em public/media/breno-v2/. molar.webp e lente.webp 
 
 scripts/studio/scene.js constrói a escultura por união suave de volumes e Marching Cubes e a objetiva por perfis de revolução, anéis, marcas e vidro. A escultura é decorativa. Os GLB em storage/app/studio são exportações de geometria e materiais básicos. Os efeitos ópticos personalizados, a luz e a câmera dependem do script. scripts/studio/render.mjs renderiza 120 quadros para cada filme e codifica H.264 a 24 fps. Não há áudio.
 
-Com as dependências instaladas pelo npm ci em Ubuntu x64, na pasta site e com o servidor Laravel em execução, rode no WSL
+O build de produção usa os arquivos de mídia versionados. Execute apenas npm ci e npm run build para compilar os assets. As etapas abaixo são opcionais e destinadas à produção local de mídia e aos testes.
+
+No Ubuntu pelo WSL, instale o pacote ffmpeg da distribuição na arquitetura local para obter ffmpeg e ffprobe. Use um Chromium compatível com o Playwright. Com as dependências do projeto instaladas e o servidor Laravel em execução, rode na raiz do projeto
 
 ```bash
 export CHROME_PATH="$HOME/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome"
-export PATH="$PWD/node_modules/@ffmpeg-installer/linux-x64:$PWD/node_modules/@ffprobe-installer/linux-x64:$PATH"
-chmod +x node_modules/@ffprobe-installer/linux-x64/ffprobe
+command -v ffmpeg ffprobe
 # Recriar apenas as duas imagens tridimensionais, modelos e filmes, se necessário
 node scripts/studio/render.mjs preview
 node scripts/studio/render.mjs

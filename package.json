@@ -7,8 +7,6 @@
         "dev": "vite"
     },
     "devDependencies": {
-        "@ffmpeg-installer/linux-x64": "^4.1.0",
-        "@ffprobe-installer/linux-x64": "^5.2.0",
         "@fontsource-variable/dm-sans": "^5.3.1",
         "@fontsource-variable/newsreader": "^5.3.1",
         "@tailwindcss/vite": "^4.0.0",

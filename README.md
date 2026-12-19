@@ -1,6 +1,6 @@
 # Dr. Breno Pimentel
 
-A versão visual atual está documentada em [O que a lente revela](docs/direcao-v2.md). Para produção local dos vídeos, use WSL Linux x64.
+A versão visual atual está documentada em [O que a lente revela](docs/direcao-v2.md). Os vídeos prontos estão em public/media/breno-v2. O build do site usa npm ci e npm run build e dispensa FFmpeg e ffprobe.
 
 Site local em Laravel 13, Blade, Tailwind 4 e Vite. As quatro páginas são renderizadas no servidor. Sessões e cache usam arquivos. Não há cadastro de pacientes.
 
