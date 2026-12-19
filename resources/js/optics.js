@@ -19,6 +19,7 @@ export function mountStory(section){
             // PHP's development server may ignore byte ranges. Small local blobs remain seekable.
             if(v.dataset.loading)return
             v.dataset.loading='true'
+            v.poster=v.dataset.poster
             try {
                 const response=await fetch(v.dataset.film)
                 if(!response.ok)throw new Error('Film unavailable')

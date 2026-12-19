@@ -38,6 +38,10 @@ Capturas em docs/capturas. Relatório em storage/app/lighthouse.html. Nesta máq
 
 A execução local móvel da primeira versão da home mediu desempenho 99, acessibilidade 100, boas práticas 100 e SEO 69 com noindex ativo. LCP 2,0 s, CLS 0,006 e TBT 30 ms. Os dados são de laboratório. Em produção verificar no percentil 75 LCP até 2,5 s, CLS até 0,1 e INP até 200 ms. TBT não mede INP.
 
+## SEO local
+
+Rode `php artisan seo:audit` para verificar a configuração atual. Na origem final aprovada, use também `php artisan seo:audit --expect-indexable`. O comando interno não vê os cabeçalhos adicionados pelo provedor. Siga o [diagnóstico e roteiro de SEO](docs/seo-local.md) para conferir a resposta pública e configurar Laravel Cloud, Search Console e Perfil da Empresa.
+
 ## Antes da publicação
 
 - [ ] Pedir ao Dr. Breno a revisão dos textos, da apresentação em primeira pessoa e das fotos. Validar CRO-MG 70047, especialidade registrada e formação antes de acrescentar títulos. Referências de redação da AAE sobre [tratamento](https://www.aae.org/patients/root-canal-treatment/what-is-a-root-canal/root-canal-explained/) e [microscopia](https://www.aae.org/specialty/clinical-resources/microscopes-in-endodontics/).

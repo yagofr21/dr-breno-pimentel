@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import {mkdirSync} from 'node:fs'
 const base='http://127.0.0.1:8000'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
-const output='docs/capturas'
+const output=process.env.CAPTURE_DIR||'docs/capturas'
 mkdirSync(output,{recursive:true})
 const errors=[]
 try {
@@ -67,6 +67,23 @@ try {
  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}})
  await plain.goto(base)
  for(const selector of ['nav','#demo','.reveal img'])assert.ok(await plain.locator(selector).isVisible())
+ for(const path of ['/','/tratamento-de-canal','/endodontia-microscopica','/contato']){
+    await plain.goto(base+path)
+    assert.equal(await plain.locator('h1').count(),1)
+    assert.ok(await plain.locator('a[href*="maps/dir"]').isVisible())
+    if(path==='/'){
+        for(const link of ['/tratamento-de-canal','/endodontia-microscopica'])
+            assert.ok(await plain.locator('#breno a[href="'+link+'"]').isVisible())
+    }else assert.ok(await plain.locator('.crumbs').isVisible())
+ }
+ const saver=await browser.newPage({viewport:{width:390,height:844}})
+ await saver.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
+ const media=[]
+ saver.on('request',r=>{if(r.url().endsWith('.mp4'))media.push(r.url())})
+ await saver.goto(base+'/#microscopia')
+ assert.ok(await saver.locator('.explanation').isVisible())
+ assert.equal(await saver.locator('.cinema').count(),0)
+ assert.deepEqual(media,[])
  assert.deepEqual(errors,[])
  console.log('JS off ok, console clear')
 }finally{await browser.close()}

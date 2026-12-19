@@ -167,3 +167,17 @@ footer{background:var(--night);color:var(--ivory)}
  .stage .story p:not(.kicker){font-size:14px}
  .stage .more{font-size:13px}
 }
+
+/* Links editoriais e trilha das páginas internas. */
+nav.crumbs{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:.65rem;padding:0;background:transparent;font-size:14px;flex-wrap:wrap}
+.crumbs a,.biography p a,.article p a{text-decoration:underline;text-underline-offset:.2em}
+.article details+.more{margin-top:24px}
+.clinical-photo{margin-block:28px}
+.clinical-photo img{width:100%;height:auto}
+.clinical-photo figcaption{margin-top:10px;font-size:14px;line-height:1.5}
+@media(max-width:700px){
+ .article h1{font-size:min(12vw,70px)}
+ .article p,.article .clinical-photo figcaption,.article details,.article .more{margin-right:48px}
+ .contact .crumbs{margin-top:14px}
+ .fixed-contact[data-demo]::after{content:'Simulação';position:absolute;bottom:100%;right:0;padding:2px 7px;border-radius:6px;font-size:11px;background:var(--green);color:white}
+}

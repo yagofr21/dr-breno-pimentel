@@ -1,8 +1,8 @@
 <section id="tratamento" aria-labelledby="chapter-title">
  <div class="stage">
   <div class="reels" aria-hidden="true">
-   <video preload="none" muted playsinline data-film="/media/breno-v2/porcelana.mp4" poster="/media/breno-v2/molar.webp"></video>
-   <video preload="none" muted playsinline data-film="/media/breno-v2/foco.mp4" poster="/media/breno-v2/lente.webp"></video>
+   <video preload="none" muted playsinline data-film="/media/breno-v2/porcelana.mp4" data-poster="/media/breno-v2/molar.webp"></video>
+   <video preload="none" muted playsinline data-film="/media/breno-v2/foco.mp4" data-poster="/media/breno-v2/lente.webp"></video>
   </div>
   <div class="reveal"><x-photo id="9355"/></div>
   <div class="controls">

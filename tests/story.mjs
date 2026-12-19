@@ -3,7 +3,7 @@ import sharp from 'sharp'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
-const path='docs/capturas/v2'
+const path=process.env.CAPTURE_DIR||'docs/capturas/v2'
 const base='http://127.0.0.1:8000/'
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH})
 const errors=[]
@@ -72,6 +72,10 @@ for(const [width,height] of [[390,844],[1440,900],[768,1024],[1920,1080]]){
  await page.locator('#jump').click()
  await page.waitForTimeout(240)
  assert.ok(await page.locator('.explanation').isVisible())
+ await page.goto(base+'contato')
+ await page.goto(base+'#microscopia')
+ await page.locator('.explanation').waitFor({state:'visible',timeout:3000})
+ assert.ok(await page.locator('.stage').evaluate(el=>Math.abs(el.getBoundingClientRect().top)<3))
  await page.close()
 }
 assert.deepEqual(errors,[])
