@@ -18,4 +18,4 @@ $graph=[
 ];
 @endphp
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@graph'=>$graph],JSON_HEX_TAG|JSON_UNESCAPED_UNICODE) !!}</script>
-@vite(['resources/css/app.css','resources/js/app.js'])
+@vite(['resources/css/app.css','resources/css/editorial.css','resources/js/app.js'])

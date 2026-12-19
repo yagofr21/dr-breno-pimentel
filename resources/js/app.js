@@ -1,3 +1,4 @@
+import {mountStory} from './optics'
 const menu = document.querySelector('#toggle')
 const links = document.querySelector('#links')
 function expand(open) {
@@ -43,24 +44,8 @@ copy.onclick=async()=>{
         copy.textContent='Use a opção Copiar'
     }
 }
-const section=document.querySelector('.dark')
-if(section && !matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)').matches &&
-   !navigator.connection?.saveData && (navigator.deviceMemory??8)>2 && (navigator.hardwareConcurrency??8)>2){
-    const scope=section.querySelector('.scope')
-    const frame=()=>{
-        const rect=scope.getBoundingClientRect()
-        const p=Math.min(1,Math.max(0,(innerHeight-rect.top)/(Math.min(rect.height,innerHeight)*.78)))
-        section.style.setProperty('--p',p)
-    }
-    const observer=new IntersectionObserver(([entry])=>{
-        if(entry.isIntersecting){
-            frame()
-            section.classList.add('motion')
-            window.addEventListener('scroll',frame,{passive:true})
-        } else window.removeEventListener('scroll',frame)
-    })
-    observer.observe(scope)
-}
+const section=document.querySelector('#tratamento')
+if(section)mountStory(section)
 const fixed=document.querySelector('.fixed-contact')
 const inline=[...document.querySelectorAll('main .cta')]
 const visible=new Set()
