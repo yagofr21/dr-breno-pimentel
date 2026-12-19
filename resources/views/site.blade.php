@@ -6,34 +6,9 @@
 @include('navigation')
 <main id="main">
 @if($page==='home')
-<section class="hero">
- <div class="copy">
-  <p class="kicker">Endodontia microscópica</p>
-  <h1>Tratamento <br>de canal em <br><em>Teófilo Otoni</em></h1>
-  <p>Está com dor de dente ou recebeu indicação de canal? Solicite uma avaliação com o Dr. Breno Pimentel na Clínica Value, no Centro.</p>
-  <div class="actions"><x-cta/><a class="pin" href="/contato"><svg width="20" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Como chegar</a></div>
-  <a class="scroll" href="#tratamento"><span>↓</span>Conheça o tratamento</a>
- </div>
- <figure><x-photo id="9364" first/></figure>
-</section>
-<section id="tratamento" class="dark">
- <div class="wrap split">
- <div class="technical">
- <p class="kicker">Microscopia</p>
- <h2>Um olhar <em>de perto</em></h2>
- <p>Dentro do dente, há canais muito finos. A luz e a ampliação do microscópio ajudam o Dr. Breno a enxergar detalhes durante a limpeza desses canais.</p>
- <a class="more" href="/endodontia-microscopica">Conheça a microscopia ↗</a>
- </div>
- <div class="scope"><x-photo id="9355"/>@include('lens')</div>
- </div>
-</section>
-<section id="breno" class="wrap split space">
- <div class="portrait"><x-photo id="9373"/></div>
- <div><p class="kicker">Seu dentista</p><h2>Dr. Breno <em>Pimentel</em></h2>
- <p>Cirurgião-dentista · {{ $clinic['cro'] }}</p>
- <p>Atendo na Clínica Value, em Teófilo Otoni, com foco em Endodontia. Na primeira consulta, quero ouvir o que trouxe você até aqui, examinar o dente e explicar as opções de tratamento.</p>
- <a class="more" href="{{ $clinic['instagram'] }}">@drbrenopimentel ↗</a></div>
-</section>
+@include('cover')
+@include('optics')
+@include('profile')
 @include('faq')
 @elseif($page!=='contact')
 <section class="wrap split space article">
@@ -56,10 +31,13 @@
 <a class="more" href="/tratamento-de-canal">Entenda o tratamento de canal ↗</a>
 @endif
 </div>
-<div class="portrait"><x-photo :id="$image" first/></div>
+<div class="plate">
+<img src="/media/breno-v2/{{ $page==='canal'?'molar':'prisma' }}.webp" width="{{ $page==='canal'?1600:1536 }}" height="{{ $page==='canal'?900:1024 }}" alt="{{ $page==='canal'?'Escultura de porcelana inspirada em um molar':'Luz atravessando um prisma de vidro' }}">
+<a href="/#tratamento">O que a lente revela ↗</a>
+</div>
 </section>
 @endif
-<section class="wrap split space contact">
+<section class="contact split">
 <div><p class="kicker">Teófilo Otoni · MG</p>
 @if($page==='contact')
 <h1>Como <em>chegar</em></h1>
@@ -76,7 +54,7 @@
 </section>
 </main>
 <footer><div class="wrap flex flex-wrap justify-between gap-5">{{ $clinic['name'] }} · Cirurgião-dentista · {{ $clinic['cro'] }} <a href="{{ $clinic['office_social'] }}">@clinicavalue ↗</a></div></footer>
-<x-cta class="fixed-contact"/>
+<x-cta class="fixed-contact" aria-label="Falar pelo WhatsApp"/>
 @if(!config('clinic.valid'))
 @include('demo')
 @endif

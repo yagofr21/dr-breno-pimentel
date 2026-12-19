@@ -8,10 +8,11 @@ const output='docs/capturas'
 mkdirSync(output,{recursive:true})
 const errors=[]
 try {
- for(const width of [390,768,1440]){
-    const height=width===390?844:width===768?1024:900
+ for(const width of [390,768,1440,1920]){
+    const height=width===390?844:width===768?1024:width===1920?1080:900
     const p=await browser.newPage({viewport:{width,height},reducedMotion:width===768?'reduce':'no-preference'})
     p.setDefaultTimeout(3500)
+    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
     for(const path of ['/','/tratamento-de-canal','/endodontia-microscopica','/contato']){
@@ -20,7 +21,7 @@ try {
         await p.evaluate(()=>document.fonts.ready)
         for(const img of await p.locator('main img').all()){
             await img.scrollIntoViewIfNeeded()
-            await img.evaluate(i=>i.decode())
+            await img.evaluate(i=>{i.loading="eager";return Promise.race([i.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error(i.src)),5000))])})
         }
         await p.evaluate(()=>scrollTo(0,0))
         await p.waitForTimeout(120)
@@ -54,9 +55,10 @@ try {
             await p.locator('#breno').scrollIntoViewIfNeeded()
             await p.locator('.fixed-contact').waitFor({state:'visible'})
         }
-        await p.locator('.scope').scrollIntoViewIfNeeded()
+        await p.locator('.stage').scrollIntoViewIfNeeded()
         await p.waitForTimeout(120)
-        assert.equal(await p.locator('.motion').count(),width===768?0:1)
+        assert.equal(await p.locator('.cinema').count(),width===768?0:1)
+        if(width===768)assert.ok(await p.locator('video').evaluateAll(v=>v.every(f=>!f.currentSrc)))
         assert.ok((await p.locator('a[href*="maps/dir"]').getAttribute('href')).includes('Te%C3%B3filo'))
     }
     console.log(width,'ok')
@@ -64,7 +66,7 @@ try {
  }
  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}})
  await plain.goto(base)
- for(const selector of ['nav','#demo','.scope img'])assert.ok(await plain.locator(selector).isVisible())
+ for(const selector of ['nav','#demo','.reveal img'])assert.ok(await plain.locator(selector).isVisible())
  assert.deepEqual(errors,[])
  console.log('JS off ok, console clear')
 }finally{await browser.close()}

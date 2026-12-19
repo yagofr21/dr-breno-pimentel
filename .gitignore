@@ -29,3 +29,8 @@ Thumbs.db
 /.claude/
 /.mcp.json
 /docs/capturas/
+
+# Local environment audit and Windows file metadata
+/docs/capacidades.md
+/.agents/skills/breno-visual/
+*:Zone.Identifier
