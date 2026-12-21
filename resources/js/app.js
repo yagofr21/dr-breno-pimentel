@@ -54,6 +54,6 @@ const track=new IntersectionObserver(entries=>{
         if(entry.isIntersecting) visible.add(entry.target)
         else visible.delete(entry.target)
     }
-    fixed.classList.toggle('visible', !visible.size)
+    fixed?.classList.toggle('visible', !visible.size)
 })
 inline.forEach(link=>track.observe(link))

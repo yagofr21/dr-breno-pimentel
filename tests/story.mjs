@@ -4,10 +4,67 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
 const path=process.env.CAPTURE_DIR||'docs/capturas/v2'
-const base='http://127.0.0.1:8000/'
+const base=new URL(process.env.SITE_BASE||'http://127.0.0.1:8000').origin+'/'
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH})
 const errors=[]
+async function checkKeyboardJump(){
+ const failures=[]
+ for(const [width,height] of [[320,640],[1440,900]]){
+  const page=await b.newPage({viewport:{width,height}})
+  page.setDefaultTimeout(4000)
+  for(const paused of [false,true]){
+   await page.goto(base+'#tratamento')
+   if(paused)await page.locator('#pause').press('Enter')
+   await page.locator('#jump').press('Enter')
+   await page.waitForURL(base+'#microscopia')
+   await page.locator('.explanation').waitFor({state:'visible'})
+   assert.ok(await page.locator('#chapter-title:focus').count())
+   const top=await page.locator('.stage').evaluate(el=>el.getBoundingClientRect().top)
+   assert.ok(Math.abs(top)<3)
+   await page.keyboard.press('Tab')
+   if(!await page.locator('.explanation .more:focus').count()){
+    failures.push({width,paused,focus:await page.evaluate(()=>document.activeElement.textContent.trim())})
+   }
+  }
+  await page.close()
+ }
+ assert.deepEqual(failures,[])
+}
+
+async function checkMobileJump(){
+ const viewport={width:390,height:844}
+ const touch=await b.newPage({viewport,hasTouch:true})
+ touch.setDefaultTimeout(4000)
+ await touch.goto(base)
+ await touch.locator('.scroll').tap()
+ await touch.waitForURL(base+'#tratamento')
+ await touch.locator('#jump').tap()
+ await touch.waitForURL(base+'#microscopia')
+ await touch.locator('.explanation .more').waitFor({state:'visible'})
+ assert.ok(await touch.locator('.stage').evaluate(el=>Math.abs(el.getBoundingClientRect().top)<3))
+ await touch.close()
+
+ for(const mode of ['reduce','saveData','noJS']){
+  const page=await b.newPage({viewport,javaScriptEnabled:mode!=='noJS',
+   reducedMotion:mode==='reduce'?'reduce':'no-preference'})
+  if(mode==='saveData')await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
+  const films=[]
+  page.on('request',r=>{if(r.url().endsWith('.mp4'))films.push(r.url())})
+  await page.goto(base+'#microscopia')
+  assert.ok(await page.locator('#jump').isHidden(),mode)
+  assert.ok(await page.locator('.explanation .more').isVisible(),mode)
+  await page.keyboard.press('Tab')
+  assert.ok(await page.locator('.explanation .more:focus').count(),mode)
+  assert.deepEqual(films,[],mode)
+  await page.close()
+ }
+}
+
 try{
+if(!process.argv.includes('record')){
+ await checkKeyboardJump()
+ await checkMobileJump()
+}
 for(const [width,height] of [[390,844],[1440,900],[768,1024],[1920,1080]]){
  const record=process.argv.includes('record')&&[390,1440].includes(width)
  if(process.argv.includes('record')&&!record)continue
@@ -58,7 +115,7 @@ for(const [width,height] of [[390,844],[1440,900],[768,1024],[1920,1080]]){
  }
  console.log(width,JSON.stringify(frames))
  const {width:w,height:h}=await sharp(tiles[0].input).metadata()
- await sharp({create:{width:w*2,height:h*2,channels:3,background:'#fff'}}).composite(tiles.map((a,i)=>({...a,left:i%2*w,top:Math.floor(i/2)*h}))).png().toFile('storage/app/check'+width+'.png')
+ await sharp({create:{width:w*2,height:h*2,channels:3,background:'#fff'}}).composite(tiles.map((a,i)=>({...a,left:i%2*w,top:Math.floor(i/2)*h}))).png().toFile(path+'/check'+width+'.png')
  assert.ok(frames[1][0][1]>3 && frames[1][1][1]>1 && frames[2][1][1]>4)
  assert.ok(frames[1][0][2]>frames[0][0][2] && frames[2][1][2]>frames[1][1][2])
  await page.goto(base+'#tratamento')

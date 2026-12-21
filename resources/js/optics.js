@@ -73,6 +73,10 @@ export function mountStory(section){
         if(paused)pause.click()
         request()
     }
+    // Keep the fragment's scroll position but start keyboard navigation at the story.
+    section.querySelector('#microscopia').addEventListener('focus',()=>{
+        stage.querySelector('#chapter-title').focus({preventScroll:true})
+    })
     jump.addEventListener('click',finish)
     window.addEventListener('hashchange',finish)
     reduced.addEventListener('change',configure)

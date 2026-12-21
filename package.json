@@ -4,9 +4,11 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "verify": "node scripts/verify.mjs"
     },
     "devDependencies": {
+        "@fission-ai/openspec": "^2.4.1",
         "@fontsource-variable/dm-sans": "^5.3.1",
         "@fontsource-variable/newsreader": "^5.3.1",
         "@tailwindcss/vite": "^4.0.0",
@@ -21,5 +23,10 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "overrides": {
+        "@fission-ai/openspec": {
+            "skills": "1.12.1"
+        }
     }
 }

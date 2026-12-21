@@ -70,6 +70,9 @@ footer{background:var(--night);color:var(--ivory)}
 .plate{align-self:start;position:sticky;top:7vh}
 .plate img{aspect-ratio:1;object-fit:cover}
 .plate a{display:block;margin-top:18px;font-weight:600}
+/* Keep the three title lines stable while Newsreader loads. */
+@font-face{font-family:MicroscopyFallback;src:local("Times New Roman"),local("Liberation Serif"),local("DejaVu Serif"),local("Roboto");size-adjust:84%}
+.microscopy-title{font-family:News,MicroscopyFallback,serif}
 .article h1{font-size:min(5.3vw,99px)}
 @media(max-width:1050px){
  .hero{min-height:clamp(680px,85svh,790px)}

@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {mkdirSync} from 'node:fs'
-const base='http://127.0.0.1:8000'
+const base=new URL(process.env.SITE_BASE||'http://127.0.0.1:8000').origin
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
 const output=process.env.CAPTURE_DIR||'docs/capturas'
 mkdirSync(output,{recursive:true})
@@ -29,8 +29,8 @@ try {
         const file=output+'/'+(path.slice(1)||'home')+'-'+width+'.png'
         await p.screenshot({path:file,fullPage:true})
         if(path!=='/')continue
-        await sharp(file).resize(320).png().toFile('storage/app/full'+width+'.png')
-        await sharp(await p.screenshot()).resize(Math.min(width,840)).png().toFile('storage/app/top'+width+'.png')
+        await sharp(file).resize(320).png().toFile(output+'/full'+width+'.png')
+        await sharp(await p.screenshot()).resize(Math.min(width,840)).png().toFile(output+'/top'+width+'.png')
         await p.keyboard.press('Tab')
         assert.ok(await p.locator('.skip:focus-visible').count())
         if(width<920){
@@ -64,6 +64,21 @@ try {
     console.log(width,'ok')
     await p.close()
  }
+ // Compare the first paint with the loaded title at Lighthouse's mobile width.
+ const micro=await browser.newPage({viewport:{width:412,height:823},deviceScaleFactor:1.75})
+ let releaseFonts
+ const fontsReady=new Promise(resolve=>{releaseFonts=resolve})
+ await micro.route('**/*.woff2',async route=>{await fontsReady;await route.continue()})
+ await micro.goto(base+'/endodontia-microscopica',{waitUntil:'domcontentloaded'})
+ const title=micro.locator('h1')
+ const initialHeight=await title.evaluate(el=>el.offsetHeight)
+ releaseFonts()
+ await micro.evaluate(()=>document.fonts.ready)
+ assert.equal(await title.evaluate(el=>el.offsetHeight),initialHeight,'Title height changed after font loading')
+ const prism=micro.locator('.plate img')
+ assert.equal(await prism.getAttribute('fetchpriority'),'high')
+ assert.ok(await prism.evaluate(img=>img.currentSrc.endsWith('/prisma-880.webp') && img.naturalWidth>0))
+ await micro.close()
  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}})
  await plain.goto(base)
  for(const selector of ['nav','#demo','.reveal img'])assert.ok(await plain.locator(selector).isVisible())

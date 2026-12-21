@@ -1,4 +1,4 @@
-<h1>Endodontia <em>microscópica</em> em Teófilo Otoni</h1>
+<h1 class="microscopy-title">Endodontia <em>microscópica</em> em Teófilo Otoni</h1>
 <p>Na Clínica Value, o Dr. Breno Pimentel usa o microscópio odontológico para observar de perto a região que está tratando.</p>
 <h2>Luz e ampliação</h2>
 <p>O microscópio fica acima do dente. Pelas lentes, o dentista vê uma imagem ampliada. A luz acompanha o campo de visão e ajuda a observar a entrada dos canais.</p>

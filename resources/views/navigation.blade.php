@@ -3,5 +3,5 @@
 <button id="toggle" aria-expanded="false" aria-controls="links" hidden>Menu <span></span></button>
 <nav id="links" aria-label="Principal" class="flex items-center">
 <a href="/tratamento-de-canal">Tratamento</a><a href="/#breno">Dr. Breno</a><a href="/#duvidas">Dúvidas</a><a href="/contato">Como chegar</a>
-<x-cta :demo="$demo" label="Solicitar avaliação" />
+<x-cta :channels="$channels" label="Solicitar avaliação" />
 </nav></header>

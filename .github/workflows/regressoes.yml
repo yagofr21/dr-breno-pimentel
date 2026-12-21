@@ -1,0 +1,44 @@
+name: Regressões da prévia
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, mbstring, pdo_sqlite, simplexml
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+          cache: npm
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Executar testes e medições
+        run: |
+          export CHROME_PATH=$(node -p "require('playwright').chromium.executablePath()")
+          npm run verify
+      - name: Guardar relatórios e capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regressoes-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            storage/app/regressions/run-*/captures/**/*.png
+            storage/app/regressions/run-*/lighthouse-*/summary.json
+            storage/app/regressions/run-*/lighthouse-*/*/*.html
+          retention-days: 14

@@ -111,14 +111,66 @@ class SeoTest extends TestCase
         $this->withHeader('X-Forwarded-Proto', 'https')->get('http://clinica.example.org/contato')->assertOk();
     }
 
-    public function test_demo_is_labeled_and_strict_audit_requires_a_contact_channel(): void
+    public function test_audit_checks_the_booking_destination_independently_of_its_label(): void
     {
+        config(['clinic.phone' => null, 'clinic.booking' => 'https://example.org/agenda']);
+        $this->app->make(Kernel::class)->pushMiddleware(BookingVariation::class);
+        $this->get(self::BASE.'/contato')->assertSee('noindex')->assertSee('Escolher horário')->assertDontSee('Abrir agenda');
         $this->app->instance('env', 'production');
-        config(['clinic.phone' => null, 'clinic.booking' => null]);
-        $this->get(self::BASE.'/contato')->assertSee('Simular WhatsApp')->assertDontSee('wa.me/');
-        $this->artisan('seo:audit --expect-indexable')->assertFailed();
-        config(['clinic.booking' => 'https://example.org/agenda']);
         $this->artisan('seo:audit --expect-indexable')->assertSuccessful();
+
+        config(['test.replace_booking' => true]);
+        $this->artisan('seo:audit --expect-indexable')
+            ->expectsOutputToContain('/contato destino de contato inválido')
+            ->assertFailed();
+    }
+
+    public static function channels(): iterable
+    {
+        foreach (['testing', 'production'] as $environment) {
+            foreach ([false, true] as $phone) {
+                foreach ([false, true] as $booking) {
+                    yield "$environment phone=".(int) $phone.' booking='.(int) $booking => [$environment, $phone, $booking];
+                }
+            }
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('channels')]
+    public function test_contact_channels(string $environment, bool $phone, bool $booking): void
+    {
+        $this->app->instance('env', $environment);
+        $public = $environment === 'production';
+        config([
+            'clinic.phone' => $phone ? '+5533999999999' : null,
+            'clinic.booking' => $booking ? 'https://example.org/agenda' : null,
+        ]);
+        foreach (['/', '/contato', '/tratamento-de-canal', '/endodontia-microscopica'] as $path) {
+            $html = $this->get(self::BASE.$path)->assertOk()->getContent();
+            $this->assertSame(! $public, str_contains($html, 'noindex'));
+            $this->assertSame(! $public && ! $phone && ! $booking, str_contains($html, 'data-demo'));
+            $this->assertSame($phone, str_contains($html, 'https://wa.me/5533999999999?text='));
+            $this->assertSame($booking, str_contains($html, 'https://example.org/agenda'));
+            if ($phone || $booking) {
+                $doc = new \DOMDocument;
+                $doc->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+                $xpath = new \DOMXPath($doc);
+                $primary = $phone ? 'whatsapp' : 'booking';
+                $areas = ['//nav', '//section[contains(@class,"contact ")]'];
+                if ($path === '/') {
+                    $areas[] = '//section[@class="hero"]';
+                }
+                foreach ($areas as $area) {
+                    $this->assertGreaterThan(0, $xpath->query($area.'//a[@data-contact="'.$primary.'"]')->length);
+                }
+                $this->assertSame(1, $xpath->query('//a[contains(@class,"fixed-contact") and @data-contact="'.$primary.'"]')->length);
+            }
+        }
+        if ($public && ($phone || $booking)) {
+            $this->artisan('seo:audit --expect-indexable')->assertSuccessful();
+        } else {
+            $this->artisan('seo:audit --expect-indexable')->assertFailed();
+        }
     }
 }
 
@@ -133,6 +185,23 @@ class SeoRegression
         }
         if ($request->is('sitemap.xml')) {
             $response->setContent(str_replace('/contato','/duplicada',$response->getContent()));
+        }
+
+        return $response;
+    }
+}
+
+class BookingVariation
+{
+    public function handle($request, $next)
+    {
+        $response = $next($request);
+        if ($request->is('contato')) {
+            $html = str_replace('Abrir agenda', 'Escolher horário', $response->getContent());
+            if (config('test.replace_booking')) {
+                $html = str_replace('https://example.org/agenda', 'https://example.org/incorreto', $html);
+            }
+            $response->setContent($html);
         }
 
         return $response;

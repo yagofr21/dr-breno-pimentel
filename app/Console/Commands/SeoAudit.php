@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\ContactChannels;
 use App\Support\SiteSeo;
 use DOMDocument;
 use DOMXPath;
@@ -16,7 +17,7 @@ class SeoAudit extends Command
 
     protected $description = 'Audita páginas, links e rastreamento pelo kernel HTTP local, sem consultar serviços externos';
 
-    public function handle(Kernel $kernel, SiteSeo $seo): int
+    public function handle(Kernel $kernel, SiteSeo $seo, ContactChannels $channels): int
     {
         $base = $seo->origin();
         $origin = $base ?? 'http://localhost';
@@ -162,10 +163,30 @@ class SeoAudit extends Command
                     $issues[] = "$path imagem local ausente ou sem atributos.";
                 }
             }
-            if ($name === 'contact' && $xpath->query('//*[@data-demo]')->length) {
-                $this->warn('WhatsApp em simulação. Não contar como conversão.');
-                if (($public || $strict) && ! $xpath->query('//a[normalize-space(.)="Abrir agenda ↗"]')->length) {
-                    $issues[] = 'Nenhum contato direto configurado.';
+            if ($xpath->query('//*[@data-demo or @id="demo"]')->length) {
+                if ($public || $strict) {
+                    $issues[] = "$path simulação de contato na publicação.";
+                } elseif ($name === 'contact') {
+                    $this->warn('WhatsApp em simulação. Não contar como conversão.');
+                }
+            }
+            if ($public || $strict) {
+                $direct = false;
+                foreach ($xpath->query('//a[@data-contact]') as $link) {
+                    $href = $link->getAttribute('href');
+                    $valid = match ($link->getAttribute('data-contact')) {
+                        'booking' => $href === $channels->booking,
+                        'whatsapp' => $channels->whatsapp && str_starts_with($href, $channels->whatsapp.'?text='),
+                        default => false,
+                    };
+                    if (! $valid) {
+                        $issues[] = "$path destino de contato inválido.";
+                    } elseif ($xpath->query('ancestor::main', $link)->length) {
+                        $direct = true;
+                    }
+                }
+                if (! $direct) {
+                    $issues[] = "$path Nenhum contato direto configurado.";
                 }
             }
             $rows[] = [$path, $response->getStatusCode(), $robots, $response->headers->get('X-Robots-Tag', '—'), $canonical === $url ? 'próprio' : 'revisar'];

@@ -17,7 +17,14 @@
 @include($page==='canal'?'consultation':'microscopy')
 </div>
 <div class="plate">
-<img src="/media/breno-v2/{{ $page==='canal'?'molar':'prisma' }}.webp" width="{{ $page==='canal'?1600:1536 }}" height="{{ $page==='canal'?900:1024 }}" alt="{{ $page==='canal'?'Escultura de porcelana inspirada em um molar':'Luz atravessando um prisma de vidro' }}">
+@if($page==='canal')
+<img src="/media/breno-v2/molar.webp" width="1600" height="900" alt="Escultura de porcelana inspirada em um molar">
+@else
+<img src="/media/breno-v2/prisma.webp"
+     srcset="/media/breno-v2/prisma-480.webp 480w, /media/breno-v2/prisma-880.webp 880w, /media/breno-v2/prisma.webp 1536w"
+     sizes="(max-width: 700px) 88vw, (max-width: 920px) 43vw, 40vw"
+     width="1536" height="1024" fetchpriority="high" alt="Luz atravessando um prisma de vidro">
+@endif
 <a href="/#tratamento">O que a lente revela ↗</a>
 </div>
 </section>
@@ -33,15 +40,19 @@
 @endif
 <address><strong>{{ $clinic['office'] }}</strong><br><span id="address">{{ $address }}</span></address>
 <div class="actions"><a class="more" href="{{ $directions }}">Abrir rota no Maps ↗</a><button id="copy" hidden aria-live="polite">Copiar endereço</button></div>
-<div class="actions"><x-cta :demo="$demo"/>@if($booking)<a class="more" href="{{ $booking }}">Abrir agenda ↗</a>@endif</div>
-@if($page==='contact')<div class="actions"><x-cta :demo="$demo" label="Consultar disponibilidade hoje" today/></div>@endif
+@if($channels->whatsapp || $channels->booking || $channels->demo)
+<div class="actions"><x-cta :channels="$channels"/>@if($channels->whatsapp && $channels->booking)<a class="more" data-contact="booking" href="{{ $channels->booking }}">Abrir agenda ↗</a>@endif</div>
+@if($page==='contact' && ($channels->whatsapp || $channels->demo))<div class="actions"><x-cta :channels="$channels" label="Consultar disponibilidade hoje" today/></div>@endif
+@else
+<p>Agendamento online indisponível no momento.</p>
+@endif
 </div>
 <div class="portrait"><x-photo id="9540" :first="$page==='contact'"/></div>
 </section>
 </main>
 <footer><div class="wrap flex flex-wrap justify-between gap-5">{{ $clinic['name'] }} · Cirurgião-dentista · {{ $clinic['cro'] }} <a href="{{ $clinic['office_social'] }}">@clinicavalue ↗</a></div></footer>
-<x-cta :demo="$demo" class="fixed-contact" :aria-label="$demo ? 'Simular contato pelo WhatsApp' : 'Falar pelo WhatsApp'" />
-@if($demo)
+<x-cta :channels="$channels" class="fixed-contact" />
+@if($channels->demo)
 @include('demo')
 @endif
 </body>
