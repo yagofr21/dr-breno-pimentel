@@ -1,5 +1,7 @@
 <?php
 
+$phone = env('WHATSAPP_NUMBER');
+
 return [
     'name' => 'Dr. Breno Pimentel',
     'cro' => 'CRO-MG 70047',
@@ -13,7 +15,7 @@ return [
     'redirect_hosts' => array_filter(array_map('trim', explode(',', strtolower((string) env('SITE_REDIRECT_HOSTS', ''))))),
     'instagram' => 'https://www.instagram.com/drbrenopimentel/',
     'office_social' => 'https://www.instagram.com/clinicavalue/',
-    'phone' => env('WHATSAPP_NUMBER'),
+    'phone' => blank($phone) ? '5533999119098' : $phone,
     'booking' => env('CLINICORP_BOOKING_URL'),
     'indexable' => env('SITE_INDEXABLE', false),
     'messages' => [

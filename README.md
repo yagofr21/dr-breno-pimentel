@@ -57,7 +57,7 @@ LCP acima de 2.500 ms, CLS acima de 0,1, TBT acima de 200 ms ou acessibilidade a
 Para repetir uma suíte isolada, inicie uma prévia com o build pronto e sem cache de configuração desatualizado
 
 ```bash
-BOOST_BROWSER_LOGS_WATCHER=false WHATSAPP_NUMBER= CLINICORP_BOOKING_URL= SITE_INDEXABLE=false php artisan serve --host=127.0.0.1 --port=8000
+BOOST_BROWSER_LOGS_WATCHER=false WHATSAPP_NUMBER=false CLINICORP_BOOKING_URL= SITE_INDEXABLE=false php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 Em outro terminal, selecione o script desejado. Os testes usam `SITE_BASE` para a origem, `CAPTURE_DIR` para imagens e `REPORT_DIR` para os relatórios Lighthouse.

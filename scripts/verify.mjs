@@ -16,7 +16,7 @@ const env = {
     ...process.env, APP_ENV:'testing', APP_DEBUG:'false', APP_URL:origin,
     APP_KEY:'base64:'+randomBytes(32).toString('base64'),
     APP_CONFIG_CACHE:join(output,'config.php'), APP_ROUTES_CACHE:join(output,'routes.php'),
-    SITE_BASE:origin, SITE_INDEXABLE:'false', WHATSAPP_NUMBER:'', CLINICORP_BOOKING_URL:'',
+    SITE_BASE:origin, SITE_INDEXABLE:'false', WHATSAPP_NUMBER:'false', CLINICORP_BOOKING_URL:'',
     BOOST_BROWSER_LOGS_WATCHER:'false', OPENSPEC_TELEMETRY:'0',
     REPORT_DIR:output, CAPTURE_DIR:join(output,'captures')
 }
